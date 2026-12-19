@@ -2,46 +2,52 @@
 #define ORDERS_H
 
 #include <string>
+using namespace std;
 
-// Member 3: entity data and operations.
+
 class Orders {
 private:
-    std::string orderID{};
-    std::string customerID{};
-    std::string productID{};
-    std::string productName{};
-    std::string brand{};
-    int quantity = 0;
-    double unitPrice = 0.0;
-    std::string orderDate{};
-    int returnedQuantity = 0;
+    string orderID;       
+    string customerID;   
+    string productID;     
+    string productName;   
+    string brand;         
+    int    quantity;     
+    double unitPrice;     
+    string orderDate;     
+    int    returnedQuantity; 
 
 public:
-    Orders() = default;
-    Orders(const std::string& orderID, const std::string& customerID, const std::string& productID, const std::string& productName, const std::string& brand, int quantity, double unitPrice, const std::string& orderDate, int returnedQuantity);
+    Orders();
+    Orders(string orderID, string customerID, string productID,
+           string productName, string brand, int quantity,
+           double unitPrice, string orderDate, int returnedQuantity = 0);
 
-    const std::string& getOrderID() const;
-    void setOrderID(const std::string& value);
-    const std::string& getCustomerID() const;
-    void setCustomerID(const std::string& value);
-    const std::string& getProductID() const;
-    void setProductID(const std::string& value);
-    const std::string& getProductName() const;
-    void setProductName(const std::string& value);
-    const std::string& getBrand() const;
-    void setBrand(const std::string& value);
-    int getQuantity() const;
-    void setQuantity(int value);
+    string getOrderID() const;
+    string getCustomerID() const;
+    string getProductID() const;
+    string getProductName() const;
+    string getBrand() const;
+    int    getQuantity() const;
     double getUnitPrice() const;
-    void setUnitPrice(double value);
-    const std::string& getOrderDate() const;
-    void setOrderDate(const std::string& value);
-    int getReturnedQuantity() const;
-    void setReturnedQuantity(int value);
+    string getOrderDate() const;
+    int    getReturnedQuantity() const;
 
-    int remainingReturnableQuantity() const;
-    double getOriginalTotal() const;
-    void displayReceipt() const;
+    void setOrderID(const string& id);
+    void setCustomerID(const string& id);
+    void setProductID(const string& id);
+    void setProductName(const string& name);
+    void setBrand(const string& brand);
+    bool setQuantity(int quantity);             
+    bool setUnitPrice(double price);             
+    void setOrderDate(const string& date);
+    bool setReturnedQuantity(int returned);     
+
+    int    getRemainingReturnable() const;  
+    double getTotal() const;                
+    bool   returnItems(int qty);             
+    void   displayReceipt() const;
 };
 
 #endif
+
