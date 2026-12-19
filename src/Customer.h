@@ -2,29 +2,30 @@
 #define CUSTOMER_H
 
 #include <string>
+using namespace std;
 
-// Member 2: entity data and operations.
 class Customer {
 private:
-    std::string customerID{};
-    std::string name{};
-    std::string username{};
-    std::string password{};
+   string customerID;  
+    string name;        
+    string username;   
+    string password;  
 
 public:
-    Customer() = default;
-    Customer(const std::string& customerID, const std::string& name, const std::string& username, const std::string& password);
+    Customer();
+    Customer(string id, string name, string username, string password);
 
-    const std::string& getCustomerID() const;
-    void setCustomerID(const std::string& value);
-    const std::string& getName() const;
-    void setName(const std::string& value);
-    const std::string& getUsername() const;
-    void setUsername(const std::string& value);
-    const std::string& getPassword() const;
-    void setPassword(const std::string& value);
+    string getCustomerID() const;
+    string getName() const;
+    string getUsername() const;
 
-    bool validateCredentials(const std::string& enteredUsername, const std::string& enteredPassword) const;
+    void setCustomerID(const string& id);
+    void setName(const string& name);
+    void setUsername(const string& username);
+    void setPassword(const string& password);
+
+    bool checkCredentials(const string& user, const string& pass) const;
+    void display() const;
 };
 
 #endif
