@@ -1,16 +1,30 @@
 #include "Admin.h"
+#include <iostream>
 
-Admin::Admin(const std::string& adminID, const std::string& username, const std::string& password)
-    : adminID(adminID), username(username), password(password) {}
+Admin::Admin() {
+    adminID = "";
+    username = "";
+    password = "";
+}
 
-const std::string& Admin::getAdminID() const { return adminID; }
-void Admin::setAdminID(const std::string& value) { adminID = value; }
-const std::string& Admin::getUsername() const { return username; }
-void Admin::setUsername(const std::string& value) { username = value; }
-const std::string& Admin::getPassword() const { return password; }
-void Admin::setPassword(const std::string& value) { password = value; }
+Admin::Admin(string id, string username, string password) {
+    this->adminID = id;
+    this->username = username;
+    this->password = password;
+}
 
-bool Admin::validateCredentials(const std::string&, const std::string&) const {
-    // TODO(member 4): compare credentials. Reject invalid or empty inputs.
-    return false;
+string Admin::getAdminID() const { return adminID; }
+string Admin::getUsername() const { return username; }
+string Admin::getPassword() const { return password; }
+
+void Admin::setAdminID(const string& id) { adminID = id; }
+void Admin::setUsername(const string& u) { username = u; }
+void Admin::setPassword(const string& p) { password = p; }
+
+bool Admin::checkCredentials(const string& user, const string& pass) const {
+    return username == user && password == pass;
+}
+
+void Admin::display() const {
+    cout << "ID: " << adminID << " | Username: " << username << endl;
 }
