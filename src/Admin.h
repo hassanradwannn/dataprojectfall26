@@ -2,26 +2,28 @@
 #define ADMIN_H
 
 #include <string>
+using namespace std;
 
-// Member 4: entity data and operations.
 class Admin {
 private:
-    std::string adminID{};
-    std::string username{};
-    std::string password{};
+    string adminID;   
+    string username;
+    string password;  
 
 public:
-    Admin() = default;
-    Admin(const std::string& adminID, const std::string& username, const std::string& password);
+    Admin();
+    Admin(string id, string username, string password);
 
-    const std::string& getAdminID() const;
-    void setAdminID(const std::string& value);
-    const std::string& getUsername() const;
-    void setUsername(const std::string& value);
-    const std::string& getPassword() const;
-    void setPassword(const std::string& value);
+    string getAdminID() const;
+    string getUsername() const;
+    string getPassword() const;
 
-    bool validateCredentials(const std::string& enteredUsername, const std::string& enteredPassword) const;
+    void setAdminID(const string& id);
+    void setUsername(const string& username);
+    void setPassword(const string& password);
+
+    bool checkCredentials(const string& user, const string& pass) const;
+    void display() const;
 };
 
 #endif
