@@ -1,18 +1,34 @@
 #include "Customer.h"
+#include <iostream>
 
-Customer::Customer(const std::string& customerID, const std::string& name, const std::string& username, const std::string& password)
-    : customerID(customerID), name(name), username(username), password(password) {}
+Customer::Customer() {
+    customerID = "";
+    name = "";
+    username = "";
+    password = "";
+}
 
-const std::string& Customer::getCustomerID() const { return customerID; }
-void Customer::setCustomerID(const std::string& value) { customerID = value; }
-const std::string& Customer::getName() const { return name; }
-void Customer::setName(const std::string& value) { name = value; }
-const std::string& Customer::getUsername() const { return username; }
-void Customer::setUsername(const std::string& value) { username = value; }
-const std::string& Customer::getPassword() const { return password; }
-void Customer::setPassword(const std::string& value) { password = value; }
+Customer::Customer(string id, string name, string username, string password) {
+    this->customerID = id;
+    this->name = name;
+    this->username = username;
+    this->password = password;
+}
 
-bool Customer::validateCredentials(const std::string&, const std::string&) const {
-    // TODO(member 2): compare credentials. Reject invalid or empty inputs.
-    return false;
+string Customer::getCustomerID() const { return customerID; }
+string Customer::getName() const { return name; }
+string Customer::getUsername() const { return username; }
+
+void Customer::setCustomerID(const string& id) { customerID = id; }
+void Customer::setName(const string& n) { name = n; }
+void Customer::setUsername(const string& u) { username = u; }
+void Customer::setPassword(const string& p) { password = p; }
+
+bool Customer::checkCredentials(const string& user, const string& pass) const {
+    return username == user && password == pass;
+}
+
+void Customer::display() const {
+    cout << "ID: " << customerID << " | Name: " << name
+         << " | Username: " << username << endl;
 }
