@@ -6,9 +6,9 @@ Admin::Admin()
     : adminID(""), username(""), password("") {}
 
 Admin::Admin(std::string id, std::string username, std::string password)
-    : adminID(std::move(id)),
-      username(std::move(username)),
-      password(std::move(password)) {}
+    : adminID(id),
+      username(username),
+      password(password) {}
 
 std::string Admin::getAdminID() const { return adminID; }
 std::string Admin::getUsername() const { return username; }

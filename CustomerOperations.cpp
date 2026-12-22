@@ -1,35 +1,8 @@
 #include "StoreSystem.h"
 #include "TextIO.h"
 
-#include <iomanip>
 #include <iostream>
-#include <sstream>
 #include <string>
-
-std::string StoreSystem::generateCustomerID() const {
-    int maxSuffix = 700;
-
-    for (const CustomerNode* current = customers.getHead(); current != nullptr; current = current->next) {
-        const std::string& id = current->data.getCustomerID();
-        if (id.size() > 1 && id[0] == 'C') {
-            int suffix = 0;
-            if (TextIO::parseInt(id.substr(1), suffix) && suffix > maxSuffix) {
-                maxSuffix = suffix;
-            }
-        }
-    }
-
-    int nextSuffix = maxSuffix + 1;
-    while (true) {
-        std::ostringstream out;
-        out << 'C' << std::setfill('0') << std::setw(4) << nextSuffix;
-        const std::string candidate = out.str();
-        if (customers.searchCustomer(candidate) == nullptr) {
-            return candidate;
-        }
-        ++nextSuffix;
-    }
-}
 
 bool StoreSystem::registerCustomer(const std::string& name,
                                    const std::string& username,
@@ -37,50 +10,39 @@ bool StoreSystem::registerCustomer(const std::string& name,
     if (!TextIO::isRecordText(name) ||
         !TextIO::isRecordText(username) ||
         !TextIO::isRecordText(password)) {
-        std::cout << "Registration failed: name, username, and password must be non-empty "
-                     "and cannot contain '|'.\n";
-        return false;
+        return setResult(false, "Registration failed: name, username, and password must be non-empty and cannot contain '|'.");
     }
 
     if (customers.searchByUsername(username) != nullptr) {
-        std::cout << "Registration failed: username '" << username << "' is already taken.\n";
-        return false;
+        return setResult(false, "Registration failed: username '" + username + "' is already taken.");
     }
 
-    const std::string newID = generateCustomerID();
-    Customer newCustomer(newID, name, username, password);
-    if (!customers.addCustomer(newCustomer)) {
-        std::cout << "Registration failed: could not add customer record.\n";
-        return false;
+    const std::string newID = generateID('C', 701);
+    Customer item(newID, name, username, password);
+    if (!customers.addCustomer(item)) {
+        return setResult(false, "Registration failed: could not add customer record.");
     }
 
     if (!fileManager.saveCustomers(customers)) {
-        customers.deleteCustomer(newID);
-        std::cout << "Registration failed: could not save customer data to disk.\n";
-        return false;
+        return setResult(false, "Registration failed: could not save customer data to disk.");
     }
 
-    std::cout << "Registration successful! Your Customer ID is: " << newID << '\n';
-    return true;
+    return setResult(true, "Registration successful! Your Customer ID is: " + newID);
 }
 
 bool StoreSystem::loginCustomer(const std::string& username, const std::string& password) {
     if (username.empty() || password.empty()) {
-        std::cout << "Sign-in failed: username and password are required.\n";
-        return false;
+        return setResult(false, "Sign-in failed: username and password are required.");
     }
 
-    Customer* customer = customers.searchByUsername(username);
+    const Customer* customer = customers.searchByUsername(username);
     if (customer == nullptr || !customer->checkCredentials(username, password)) {
-        std::cout << "Sign-in failed: invalid username or password.\n";
-        return false;
+        return setResult(false, "Sign-in failed: invalid username or password.");
     }
 
     currentAdminID.clear();
     currentCustomerID = customer->getCustomerID();
-    std::cout << "Welcome back, " << customer->getName()
-              << " (" << currentCustomerID << ")!\n";
-    return true;
+    return setResult(true, "Welcome back, " + customer->getName() + " (" + currentCustomerID + ")!");
 }
 
 void StoreSystem::showCustomerProducts() const {

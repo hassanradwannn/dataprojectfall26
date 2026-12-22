@@ -1,70 +1,68 @@
 #include "CustomerList.h"
 
-CustomerList::CustomerList() = default;
-CustomerList::~CustomerList() = default;
-const CustomerNode* CustomerList::getHead() const { return LinkedList<Customer>::getHead(); }
+const LinkedListNode<Customer>* CustomerList::getHead() const { return LinkedList<Customer>::getHead(); }
 bool CustomerList::isEmpty() const { return LinkedList<Customer>::isEmpty(); }
 int CustomerList::size() const { return static_cast<int>(LinkedList<Customer>::size()); }
 void CustomerList::clear() { LinkedList<Customer>::clear(); }
 
-bool CustomerList::addCustomer(const Customer& value) {
-    if (value.getCustomerID().empty() || searchCustomer(value.getCustomerID()) != nullptr) {
+bool CustomerList::addCustomer(const Customer& item) {
+    if (item.getCustomerID().empty() || searchCustomer(item.getCustomerID()) != nullptr) {
         return false;
     }
-    pushBack(value);
+    pushBack(item);
     return true;
-}
-
-Customer* CustomerList::searchCustomer(const std::string& id) {
-    if (id.empty()) {
-        return nullptr;
-    }
-    return findIf([&](const Customer& customer) {
-        return customer.getCustomerID() == id;
-    });
 }
 
 const Customer* CustomerList::searchCustomer(const std::string& id) const {
     if (id.empty()) {
         return nullptr;
     }
-    return findIf([&](const Customer& customer) {
-        return customer.getCustomerID() == id;
-    });
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getCustomerID() == id) {
+            return &cur->data;
+        }
+    }
+    return nullptr;
 }
 
-bool CustomerList::updateCustomer(const std::string& id, const Customer& replacement) {
-    if (id.empty() || replacement.getCustomerID() != id) {
+bool CustomerList::updateCustomer(const std::string& id, const Customer& updated) {
+    if (id.empty() || updated.getCustomerID() != id) {
         return false;
     }
-    return updateIf([&](const Customer& customer) {
-        return customer.getCustomerID() == id;
-    }, replacement);
+    for (Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getCustomerID() == id) {
+            cur->data = updated;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool CustomerList::deleteCustomer(const std::string& id) {
     if (id.empty()) {
         return false;
     }
-    return removeIf([&](const Customer& customer) {
-        return customer.getCustomerID() == id;
-    });
-}
-
-Customer* CustomerList::searchByUsername(const std::string& username) {
-    if (username.empty()) {
-        return nullptr;
+    Node* prev = nullptr;
+    Node* cur = head;
+    while (cur != nullptr) {
+        if (cur->data.getCustomerID() == id) {
+            unlink(prev, cur);
+            return true;
+        }
+        prev = cur;
+        cur = cur->next;
     }
-    return findIf([&](const Customer& customer) {
-        return customer.getUsername() == username;
-    });
+    return false;
 }
 
 const Customer* CustomerList::searchByUsername(const std::string& username) const {
     if (username.empty()) {
         return nullptr;
     }
-    return findIf([&](const Customer& customer) {
-        return customer.getUsername() == username;
-    });
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getUsername() == username) {
+            return &cur->data;
+        }
+    }
+    return nullptr;
 }

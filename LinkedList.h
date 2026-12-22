@@ -7,7 +7,8 @@ template <typename T>
 struct LinkedListNode {
     T data;
     LinkedListNode<T>* next;
-    explicit LinkedListNode(const T& value) : data(value), next(nullptr) {}
+
+    LinkedListNode(const T& value) : data(value), next(nullptr) {}
 };
 
 template <typename T>
@@ -15,10 +16,23 @@ class LinkedList {
 public:
     using Node = LinkedListNode<T>;
 
-private:
+protected:
     Node* head = nullptr;
     Node* tail = nullptr;
     std::size_t count = 0;
+
+    void unlink(Node* prev, Node* cur) {
+        if (prev == nullptr) {
+            head = cur->next;
+        } else {
+            prev->next = cur->next;
+        }
+        if (tail == cur) {
+            tail = prev;
+        }
+        delete cur;
+        --count;
+    }
 
 public:
     LinkedList() = default;
@@ -30,147 +44,25 @@ public:
     std::size_t size() const { return count; }
     const Node* getHead() const { return head; }
 
-    void pushFront(const T& value) {
-        Node* node = new Node(value);
-        node->next = head;
-        head = node;
-        if (tail == nullptr) tail = node;
-        ++count;
-    }
-
     void pushBack(const T& value) {
         Node* node = new Node(value);
-        if (tail == nullptr) head = node;
-        else tail->next = node;
+        if (tail == nullptr) {
+            head = node;
+        } else {
+            tail->next = node;
+        }
         tail = node;
         ++count;
     }
 
-    bool insert(std::size_t index, const T& value) {
-        if (index > count) return false;
-        if (index == 0) { pushFront(value); return true; }
-        if (index == count) { pushBack(value); return true; }
-        Node* previous = head;
-        for (std::size_t i = 1; i < index; ++i) previous = previous->next;
-        Node* node = new Node(value);
-        node->next = previous->next;
-        previous->next = node;
-        ++count;
-        return true;
-    }
-
-    T* at(std::size_t index) {
-        if (index >= count) return nullptr;
-        Node* current = head;
-        for (std::size_t i = 0; i < index; ++i) current = current->next;
-        return &current->data;
-    }
-
-    const T* at(std::size_t index) const {
-        if (index >= count) return nullptr;
-        const Node* current = head;
-        for (std::size_t i = 0; i < index; ++i) current = current->next;
-        return &current->data;
-    }
-
-    template <typename Predicate>
-    T* findIf(Predicate matches) {
-        for (Node* current = head; current != nullptr; current = current->next) {
-            if (matches(static_cast<const T&>(current->data))) return &current->data;
-        }
-        return nullptr;
-    }
-
-    template <typename Predicate>
-    const T* findIf(Predicate matches) const {
-        for (const Node* current = head; current != nullptr; current = current->next) {
-            if (matches(current->data)) return &current->data;
-        }
-        return nullptr;
-    }
-
-    T* find(const T& value) {
-        return findIf([&](const T& item) { return item == value; });
-    }
-    const T* find(const T& value) const {
-        return findIf([&](const T& item) { return item == value; });
-    }
-
-    template <typename Predicate>
-    bool updateIf(Predicate matches, const T& replacement) {
-        T* item = findIf(matches);
-        if (item == nullptr) return false;
-        *item = replacement;
-        return true;
-    }
-
-    template <typename Predicate>
-    bool removeIf(Predicate matches) {
-        Node* previous = nullptr;
-        Node* current = head;
-        while (current != nullptr) {
-            if (matches(static_cast<const T&>(current->data))) {
-                unlink(previous, current);
-                return true;
-            }
-            previous = current;
-            current = current->next;
-        }
-        return false;
-    }
-
-    bool remove(const T& value) {
-        return removeIf([&](const T& item) { return item == value; });
-    }
-
-    bool removeAt(std::size_t index) {
-        if (index >= count) return false;
-        Node* previous = nullptr;
-        Node* current = head;
-        for (std::size_t i = 0; i < index; ++i) {
-            previous = current;
-            current = current->next;
-        }
-        unlink(previous, current);
-        return true;
-    }
-
-    bool popFront() { return removeAt(0); }
-    bool popBack() { return count != 0 && removeAt(count - 1); }
-
-    template <typename Predicate>
-    std::size_t countIf(Predicate matches) const {
-        std::size_t result = 0;
-        for (const Node* current = head; current != nullptr; current = current->next) {
-            if (matches(current->data)) ++result;
-        }
-        return result;
-    }
-
-    template <typename Visitor>
-    void forEach(Visitor visit) const {
-        for (const Node* current = head; current != nullptr; current = current->next) {
-            visit(current->data);
-        }
-    }
-
     void clear() {
         while (head != nullptr) {
-            Node* removed = head;
+            Node* cur = head;
             head = head->next;
-            delete removed;
+            delete cur;
         }
         tail = nullptr;
         count = 0;
-    }
-
-private:
-    void unlink(Node* previous, Node* current) {
-        if (previous == nullptr) head = current->next;
-        else previous->next = current->next;
-        if (tail == current) tail = previous;
-        delete current;
-        --count;
     }
 };
 

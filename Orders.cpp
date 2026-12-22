@@ -17,14 +17,14 @@ Orders::Orders()
 Orders::Orders(std::string orderID, std::string customerID, std::string productID,
                std::string productName, std::string brand, int quantity,
                double unitPrice, std::string orderDate, int returnedQuantity)
-    : orderID(std::move(orderID)),
-      customerID(std::move(customerID)),
-      productID(std::move(productID)),
-      productName(std::move(productName)),
-      brand(std::move(brand)),
+    : orderID(orderID),
+      customerID(customerID),
+      productID(productID),
+      productName(productName),
+      brand(brand),
       quantity(0),
       unitPrice(0.0),
-      orderDate(std::move(orderDate)),
+      orderDate(orderDate),
       returnedQuantity(0) {
     setQuantity(quantity);
     setUnitPrice(unitPrice);

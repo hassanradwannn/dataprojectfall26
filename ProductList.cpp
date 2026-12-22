@@ -3,9 +3,7 @@
 #include <iomanip>
 #include <iostream>
 
-namespace {
-
-void printProductTableHeader() {
+static void printProductTableHeader() {
     std::cout << std::left
               << std::setw(8)  << "ID"
               << std::setw(24) << "Product Name"
@@ -17,20 +15,16 @@ void printProductTableHeader() {
     std::cout << std::string(94, '-') << '\n';
 }
 
-}
-
-ProductList::ProductList() = default;
-ProductList::~ProductList() = default;
-const ProductNode* ProductList::getHead() const { return LinkedList<Product>::getHead(); }
+const LinkedListNode<Product>* ProductList::getHead() const { return LinkedList<Product>::getHead(); }
 bool ProductList::isEmpty() const { return LinkedList<Product>::isEmpty(); }
 int ProductList::size() const { return static_cast<int>(LinkedList<Product>::size()); }
 void ProductList::clear() { LinkedList<Product>::clear(); }
 
-bool ProductList::addProduct(const Product& value) {
-    if (value.getProductID().empty() || searchProduct(value.getProductID()) != nullptr) {
+bool ProductList::addProduct(const Product& item) {
+    if (item.getProductID().empty() || searchProduct(item.getProductID()) != nullptr) {
         return false;
     }
-    pushBack(value);
+    pushBack(item);
     return true;
 }
 
@@ -38,36 +32,53 @@ Product* ProductList::searchProduct(const std::string& id) {
     if (id.empty()) {
         return nullptr;
     }
-    return findIf([&](const Product& product) {
-        return product.getProductID() == id;
-    });
+    for (Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getProductID() == id) {
+            return &cur->data;
+        }
+    }
+    return nullptr;
 }
 
 const Product* ProductList::searchProduct(const std::string& id) const {
     if (id.empty()) {
         return nullptr;
     }
-    return findIf([&](const Product& product) {
-        return product.getProductID() == id;
-    });
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getProductID() == id) {
+            return &cur->data;
+        }
+    }
+    return nullptr;
 }
 
-bool ProductList::updateProduct(const std::string& id, const Product& replacement) {
-    if (id.empty() || replacement.getProductID() != id) {
+bool ProductList::updateProduct(const std::string& id, const Product& updated) {
+    if (id.empty() || updated.getProductID() != id) {
         return false;
     }
-    return updateIf([&](const Product& product) {
-        return product.getProductID() == id;
-    }, replacement);
+    Product* item = searchProduct(id);
+    if (item == nullptr) {
+        return false;
+    }
+    *item = updated;
+    return true;
 }
 
 bool ProductList::deleteProduct(const std::string& id) {
     if (id.empty()) {
         return false;
     }
-    return removeIf([&](const Product& product) {
-        return product.getProductID() == id;
-    });
+    Node* prev = nullptr;
+    Node* cur = head;
+    while (cur != nullptr) {
+        if (cur->data.getProductID() == id) {
+            unlink(prev, cur);
+            return true;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    return false;
 }
 
 void ProductList::displayAllProducts() const {
@@ -77,23 +88,23 @@ void ProductList::displayAllProducts() const {
     }
 
     printProductTableHeader();
-    forEach([](const Product& product) {
-        product.display();
-    });
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        cur->data.display();
+    }
 }
 
 void ProductList::displayAvailableProducts() const {
     int shownCount = 0;
 
-    forEach([&](const Product& product) {
-        if (product.getStockQuantity() > 0) {
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getStockQuantity() > 0) {
             if (shownCount == 0) {
                 printProductTableHeader();
             }
-            product.display();
+            cur->data.display();
             ++shownCount;
         }
-    });
+    }
 
     if (shownCount == 0) {
         std::cout << "No products are currently in stock.\n";
@@ -107,15 +118,15 @@ void ProductList::displayLowStock(int threshold) const {
     }
 
     int shownCount = 0;
-    forEach([&](const Product& product) {
-        if (product.getStockQuantity() < threshold) {
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getStockQuantity() < threshold) {
             if (shownCount == 0) {
                 printProductTableHeader();
             }
-            product.display();
+            cur->data.display();
             ++shownCount;
         }
-    });
+    }
 
     if (shownCount == 0) {
         std::cout << "No products have stock below " << threshold << ".\n";

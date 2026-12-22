@@ -17,15 +17,15 @@ private:
 
     std::string currentCustomerID;
     std::string currentAdminID;
+    std::string lastMessage;
 
     void mainMenu();
     void customerPortal();
     void customerDashboard();
-    std::string generateCustomerID() const;
-    std::string generateOrderID() const;
     void adminPortal();
     void adminDashboard();
-    std::string generateProductID() const;
+    std::string generateID(char prefix, int startNum) const;
+    bool setResult(bool ok, const std::string& msg);
 
 public:
     StoreSystem() = default;
@@ -48,7 +48,7 @@ public:
     void showAdminProducts() const;
     bool addProduct(const std::string& name, const std::string& brand, double price,
                     int stockQuantity, const std::string& expiryDate);
-    bool adjustProduct(const std::string& productID, const Product& replacement);
+    bool adjustProduct(const std::string& productID, const Product& updated);
     bool deleteProduct(const std::string& productID);
     void showLowStockReport(int threshold) const;
     void showCustomerOrderReport(const std::string& customerID) const;
@@ -58,6 +58,7 @@ public:
     const OrdersList& getOrders() const { return orders; }
     const std::string& getCurrentCustomerID() const { return currentCustomerID; }
     const std::string& getCurrentAdminID() const { return currentAdminID; }
+    const std::string& getLastMessage() const { return lastMessage; }
 };
 
 #endif

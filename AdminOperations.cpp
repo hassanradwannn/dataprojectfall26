@@ -4,57 +4,21 @@
 
 #include <iomanip>
 #include <iostream>
-#include <sstream>
 #include <string>
 
 bool StoreSystem::loginAdmin(const std::string& username, const std::string& password) {
     if (username.empty() || password.empty()) {
-        std::cout << "Admin sign-in failed: username and password are required.\n";
-        return false;
+        return setResult(false, "Admin sign-in failed: username and password are required.");
     }
 
-    Admin* admin = admins.searchByUsername(username);
+    const Admin* admin = admins.searchByUsername(username);
     if (admin == nullptr || !admin->checkCredentials(username, password)) {
-        std::cout << "Admin sign-in failed: invalid credentials.\n";
-        return false;
+        return setResult(false, "Admin sign-in failed: invalid credentials.");
     }
 
     currentCustomerID.clear();
     currentAdminID = admin->getAdminID();
-    std::cout << "Admin signed in: " << admin->getUsername()
-              << " (" << currentAdminID << ").\n";
-    return true;
-}
-
-std::string StoreSystem::generateProductID() const {
-    int maxSuffix = 700;
-
-    auto scanID = [&](const std::string& id) {
-        if (id.size() > 1 && id[0] == 'P') {
-            int suffix = 0;
-            if (TextIO::parseInt(id.substr(1), suffix) && suffix > maxSuffix) {
-                maxSuffix = suffix;
-            }
-        }
-    };
-
-    for (const ProductNode* current = products.getHead(); current != nullptr; current = current->next) {
-        scanID(current->data.getProductID());
-    }
-    for (const OrdersNode* current = orders.getHead(); current != nullptr; current = current->next) {
-        scanID(current->data.getProductID());
-    }
-
-    int nextSuffix = maxSuffix + 1;
-    while (true) {
-        std::ostringstream out;
-        out << 'P' << std::setfill('0') << std::setw(4) << nextSuffix;
-        const std::string candidate = out.str();
-        if (products.searchProduct(candidate) == nullptr && !orders.referencesProduct(candidate)) {
-            return candidate;
-        }
-        ++nextSuffix;
-    }
+    return setResult(true, "Admin signed in: " + admin->getUsername() + " (" + currentAdminID + ").");
 }
 
 void StoreSystem::showAdminProducts() const {
@@ -73,125 +37,94 @@ bool StoreSystem::addProduct(const std::string& name,
                              int stockQuantity,
                              const std::string& expiryDate) {
     if (currentAdminID.empty()) {
-        std::cout << "Access denied: administrator sign-in required.\n";
-        return false;
+        return setResult(false, "Access denied: administrator sign-in required.");
     }
 
     if (!TextIO::isRecordText(name) || !TextIO::isRecordText(brand)) {
-        std::cout << "Add product failed: name and brand must be non-empty and cannot contain '|'.\n";
-        return false;
+        return setResult(false, "Add product failed: name and brand must be non-empty and cannot contain '|'.");
     }
     if (price <= 0.0) {
-        std::cout << "Add product failed: price must be greater than zero.\n";
-        return false;
+        return setResult(false, "Add product failed: price must be greater than zero.");
     }
     if (stockQuantity < 0) {
-        std::cout << "Add product failed: stock quantity cannot be negative.\n";
-        return false;
+        return setResult(false, "Add product failed: stock quantity cannot be negative.");
     }
     if (!DateValidator::isValidDate(expiryDate)) {
-        std::cout << "Add product failed: expiry date must be a valid YYYY-MM-DD date.\n";
-        return false;
+        return setResult(false, "Add product failed: expiry date must be a valid YYYY-MM-DD date.");
     }
 
-    const std::string newID = generateProductID();
-    Product newProduct(newID, name, brand, price, stockQuantity, expiryDate);
-    if (!products.addProduct(newProduct)) {
-        std::cout << "Add product failed: could not insert product into inventory.\n";
-        return false;
+    const std::string newID = generateID('P', 701);
+    Product item(newID, name, brand, price, stockQuantity, expiryDate);
+    if (!products.addProduct(item)) {
+        return setResult(false, "Add product failed: could not insert product into inventory.");
     }
 
     if (!fileManager.saveProducts(products)) {
-        products.deleteProduct(newID);
-        std::cout << "Add product failed: could not save products to disk.\n";
-        return false;
+        return setResult(false, "Add product failed: could not save products to disk.");
     }
 
-    std::cout << "Product added successfully! Assigned Product ID: " << newID << '\n';
-    return true;
+    return setResult(true, "Product added successfully! Assigned Product ID: " + newID);
 }
 
-bool StoreSystem::adjustProduct(const std::string& productID, const Product& replacement) {
+bool StoreSystem::adjustProduct(const std::string& productID, const Product& updated) {
     if (currentAdminID.empty()) {
-        std::cout << "Access denied: administrator sign-in required.\n";
-        return false;
+        return setResult(false, "Access denied: administrator sign-in required.");
     }
 
-    Product* existing = products.searchProduct(productID);
-    if (existing == nullptr) {
-        std::cout << "Adjust failed: product ID '" << productID << "' was not found.\n";
-        return false;
+    if (products.searchProduct(productID) == nullptr) {
+        return setResult(false, "Adjust failed: product ID '" + productID + "' was not found.");
     }
 
-    if (replacement.getProductID() != productID) {
-        std::cout << "Adjust failed: product ID cannot be changed.\n";
-        return false;
+    if (updated.getProductID() != productID) {
+        return setResult(false, "Adjust failed: product ID cannot be changed.");
     }
-    if (!TextIO::isRecordText(replacement.getName()) || !TextIO::isRecordText(replacement.getBrand())) {
-        std::cout << "Adjust failed: name and brand must be non-empty and cannot contain '|'.\n";
-        return false;
+    if (!TextIO::isRecordText(updated.getName()) || !TextIO::isRecordText(updated.getBrand())) {
+        return setResult(false, "Adjust failed: name and brand must be non-empty and cannot contain '|'.");
     }
-    if (replacement.getPrice() <= 0.0) {
-        std::cout << "Adjust failed: price must be greater than zero.\n";
-        return false;
+    if (updated.getPrice() <= 0.0) {
+        return setResult(false, "Adjust failed: price must be greater than zero.");
     }
-    if (replacement.getStockQuantity() < 0) {
-        std::cout << "Adjust failed: stock quantity cannot be negative.\n";
-        return false;
+    if (updated.getStockQuantity() < 0) {
+        return setResult(false, "Adjust failed: stock quantity cannot be negative.");
     }
-    if (!DateValidator::isValidDate(replacement.getExpiryDate())) {
-        std::cout << "Adjust failed: expiry date must be a valid YYYY-MM-DD date.\n";
-        return false;
+    if (!DateValidator::isValidDate(updated.getExpiryDate())) {
+        return setResult(false, "Adjust failed: expiry date must be a valid YYYY-MM-DD date.");
     }
 
-    const Product backup = *existing;
-    if (!products.updateProduct(productID, replacement)) {
-        std::cout << "Adjust failed: could not update product.\n";
-        return false;
+    if (!products.updateProduct(productID, updated)) {
+        return setResult(false, "Adjust failed: could not update product.");
     }
 
     if (!fileManager.saveProducts(products)) {
-        products.updateProduct(productID, backup);
-        std::cout << "Adjust failed: could not save products to disk.\n";
-        return false;
+        return setResult(false, "Adjust failed: could not save products to disk.");
     }
 
-    std::cout << "Product '" << productID << "' updated successfully.\n";
-    return true;
+    return setResult(true, "Product '" + productID + "' updated successfully.");
 }
 
 bool StoreSystem::deleteProduct(const std::string& productID) {
     if (currentAdminID.empty()) {
-        std::cout << "Access denied: administrator sign-in required.\n";
-        return false;
+        return setResult(false, "Access denied: administrator sign-in required.");
     }
 
-    Product* existing = products.searchProduct(productID);
-    if (existing == nullptr) {
-        std::cout << "Delete failed: product ID '" << productID << "' was not found.\n";
-        return false;
+    if (products.searchProduct(productID) == nullptr) {
+        return setResult(false, "Delete failed: product ID '" + productID + "' was not found.");
     }
 
     if (orders.hasOutstandingReturns(productID)) {
-        std::cout << "Delete blocked: product '" << productID
-                  << "' still has orders with remaining returnable units.\n";
-        return false;
+        return setResult(false, "Delete blocked: product '" + productID +
+                                "' still has orders with remaining returnable units.");
     }
 
-    const Product backup = *existing;
     if (!products.deleteProduct(productID)) {
-        std::cout << "Delete failed: could not remove product.\n";
-        return false;
+        return setResult(false, "Delete failed: could not remove product.");
     }
 
     if (!fileManager.saveProducts(products)) {
-        products.addProduct(backup);
-        std::cout << "Delete failed: could not save products to disk.\n";
-        return false;
+        return setResult(false, "Delete failed: could not save products to disk.");
     }
 
-    std::cout << "Product '" << productID << "' deleted successfully.\n";
-    return true;
+    return setResult(true, "Product '" + productID + "' deleted successfully.");
 }
 
 void StoreSystem::showLowStockReport(int threshold) const {
@@ -329,8 +262,8 @@ void StoreSystem::adminDashboard() {
                 std::cout << "\nEnter Product ID to adjust: ";
                 if (!TextIO::readLine(std::cin, productID)) { logout(); return; }
 
-                const Product* existing = products.searchProduct(productID);
-                if (existing == nullptr) {
+                const Product* item = products.searchProduct(productID);
+                if (item == nullptr) {
                     std::cout << "Product ID '" << productID << "' was not found.\n";
                     break;
                 }
@@ -338,15 +271,15 @@ void StoreSystem::adminDashboard() {
                 std::cout << "Press Enter to keep the current value shown in brackets.\n";
                 std::string name, brand, priceText, stockText, expiryDate;
 
-                std::cout << "New Name [" << existing->getName() << "]: ";
+                std::cout << "New Name [" << item->getName() << "]: ";
                 if (!TextIO::readLine(std::cin, name)) { logout(); return; }
-                if (name.empty()) name = existing->getName();
+                if (name.empty()) name = item->getName();
 
-                std::cout << "New Brand [" << existing->getBrand() << "]: ";
+                std::cout << "New Brand [" << item->getBrand() << "]: ";
                 if (!TextIO::readLine(std::cin, brand)) { logout(); return; }
-                if (brand.empty()) brand = existing->getBrand();
+                if (brand.empty()) brand = item->getBrand();
 
-                double price = existing->getPrice();
+                double price = item->getPrice();
                 std::cout << std::fixed << std::setprecision(2)
                           << "New Price [" << price << "]: ";
                 if (!TextIO::readLine(std::cin, priceText)) { logout(); return; }
@@ -355,7 +288,7 @@ void StoreSystem::adminDashboard() {
                     break;
                 }
 
-                int stock = existing->getStockQuantity();
+                int stock = item->getStockQuantity();
                 std::cout << "New Stock Quantity [" << stock << "]: ";
                 if (!TextIO::readLine(std::cin, stockText)) { logout(); return; }
                 if (!stockText.empty() && !TextIO::parseInt(stockText, stock)) {
@@ -363,9 +296,9 @@ void StoreSystem::adminDashboard() {
                     break;
                 }
 
-                std::cout << "New Expiry Date [" << existing->getExpiryDate() << "] (YYYY-MM-DD): ";
+                std::cout << "New Expiry Date [" << item->getExpiryDate() << "] (YYYY-MM-DD): ";
                 if (!TextIO::readLine(std::cin, expiryDate)) { logout(); return; }
-                if (expiryDate.empty()) expiryDate = existing->getExpiryDate();
+                if (expiryDate.empty()) expiryDate = item->getExpiryDate();
 
                 Product updated(productID, name, brand, price, stock, expiryDate);
                 adjustProduct(productID, updated);

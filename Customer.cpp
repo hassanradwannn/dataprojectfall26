@@ -6,10 +6,10 @@ Customer::Customer()
     : customerID(""), name(""), username(""), password("") {}
 
 Customer::Customer(std::string id, std::string name, std::string username, std::string password)
-    : customerID(std::move(id)),
-      name(std::move(name)),
-      username(std::move(username)),
-      password(std::move(password)) {}
+    : customerID(id),
+      name(name),
+      username(username),
+      password(password) {}
 
 std::string Customer::getCustomerID() const { return customerID; }
 std::string Customer::getName() const { return name; }

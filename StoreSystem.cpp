@@ -1,8 +1,50 @@
 #include "StoreSystem.h"
 #include "TextIO.h"
 
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
+
+static void checkMaxID(const std::string& id, char prefix, int& maxNum) {
+    if (id.size() > 1 && id[0] == prefix) {
+        int num = 0;
+        if (TextIO::parseInt(id.substr(1), num) && num > maxNum) {
+            maxNum = num;
+        }
+    }
+}
+
+std::string StoreSystem::generateID(char prefix, int startNum) const {
+    int maxNum = startNum - 1;
+
+    if (prefix == 'C') {
+        for (const LinkedListNode<Customer>* cur = customers.getHead(); cur != nullptr; cur = cur->next) {
+            checkMaxID(cur->data.getCustomerID(), prefix, maxNum);
+        }
+    } else if (prefix == 'O') {
+        for (const LinkedListNode<Orders>* cur = orders.getHead(); cur != nullptr; cur = cur->next) {
+            checkMaxID(cur->data.getOrderID(), prefix, maxNum);
+        }
+    } else if (prefix == 'P') {
+        for (const LinkedListNode<Product>* cur = products.getHead(); cur != nullptr; cur = cur->next) {
+            checkMaxID(cur->data.getProductID(), prefix, maxNum);
+        }
+        for (const LinkedListNode<Orders>* cur = orders.getHead(); cur != nullptr; cur = cur->next) {
+            checkMaxID(cur->data.getProductID(), prefix, maxNum);
+        }
+    }
+
+    std::ostringstream out;
+    out << prefix << std::setfill('0') << std::setw(4) << (maxNum + 1);
+    return out.str();
+}
+
+bool StoreSystem::setResult(bool ok, const std::string& msg) {
+    lastMessage = msg;
+    std::cout << msg << '\n';
+    return ok;
+}
 
 void StoreSystem::run() {
     std::cout << "==================================================\n"

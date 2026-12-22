@@ -1,70 +1,68 @@
 #include "AdminList.h"
 
-AdminList::AdminList() = default;
-AdminList::~AdminList() = default;
-const AdminNode* AdminList::getHead() const { return LinkedList<Admin>::getHead(); }
+const LinkedListNode<Admin>* AdminList::getHead() const { return LinkedList<Admin>::getHead(); }
 bool AdminList::isEmpty() const { return LinkedList<Admin>::isEmpty(); }
 int AdminList::size() const { return static_cast<int>(LinkedList<Admin>::size()); }
 void AdminList::clear() { LinkedList<Admin>::clear(); }
 
-bool AdminList::addAdmin(const Admin& value) {
-    if (value.getAdminID().empty() || searchAdmin(value.getAdminID()) != nullptr) {
+bool AdminList::addAdmin(const Admin& item) {
+    if (item.getAdminID().empty() || searchAdmin(item.getAdminID()) != nullptr) {
         return false;
     }
-    pushBack(value);
+    pushBack(item);
     return true;
-}
-
-Admin* AdminList::searchAdmin(const std::string& id) {
-    if (id.empty()) {
-        return nullptr;
-    }
-    return findIf([&](const Admin& admin) {
-        return admin.getAdminID() == id;
-    });
 }
 
 const Admin* AdminList::searchAdmin(const std::string& id) const {
     if (id.empty()) {
         return nullptr;
     }
-    return findIf([&](const Admin& admin) {
-        return admin.getAdminID() == id;
-    });
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getAdminID() == id) {
+            return &cur->data;
+        }
+    }
+    return nullptr;
 }
 
-bool AdminList::updateAdmin(const std::string& id, const Admin& replacement) {
-    if (id.empty() || replacement.getAdminID() != id) {
+bool AdminList::updateAdmin(const std::string& id, const Admin& updated) {
+    if (id.empty() || updated.getAdminID() != id) {
         return false;
     }
-    return updateIf([&](const Admin& admin) {
-        return admin.getAdminID() == id;
-    }, replacement);
+    for (Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getAdminID() == id) {
+            cur->data = updated;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool AdminList::deleteAdmin(const std::string& id) {
     if (id.empty()) {
         return false;
     }
-    return removeIf([&](const Admin& admin) {
-        return admin.getAdminID() == id;
-    });
-}
-
-Admin* AdminList::searchByUsername(const std::string& username) {
-    if (username.empty()) {
-        return nullptr;
+    Node* prev = nullptr;
+    Node* cur = head;
+    while (cur != nullptr) {
+        if (cur->data.getAdminID() == id) {
+            unlink(prev, cur);
+            return true;
+        }
+        prev = cur;
+        cur = cur->next;
     }
-    return findIf([&](const Admin& admin) {
-        return admin.getUsername() == username;
-    });
+    return false;
 }
 
 const Admin* AdminList::searchByUsername(const std::string& username) const {
     if (username.empty()) {
         return nullptr;
     }
-    return findIf([&](const Admin& admin) {
-        return admin.getUsername() == username;
-    });
+    for (const Node* cur = head; cur != nullptr; cur = cur->next) {
+        if (cur->data.getUsername() == username) {
+            return &cur->data;
+        }
+    }
+    return nullptr;
 }

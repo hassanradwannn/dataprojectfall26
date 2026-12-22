@@ -1,30 +1,25 @@
 #include "DateValidator.h"
 
-#include <cctype>
 #include <ctime>
 #include <iomanip>
 #include <sstream>
 
-namespace {
-
-bool areAllDigits(const std::string& text, std::size_t start, std::size_t length) {
+static bool areAllDigits(const std::string& text, std::size_t start, std::size_t length) {
     for (std::size_t i = 0; i < length; ++i) {
-        const unsigned char ch = static_cast<unsigned char>(text[start + i]);
-        if (!std::isdigit(ch)) {
+        char ch = text[start + i];
+        if (ch < '0' || ch > '9') {
             return false;
         }
     }
     return true;
 }
 
-int parseDigits(const std::string& text, std::size_t start, std::size_t length) {
+static int parseDigits(const std::string& text, std::size_t start, std::size_t length) {
     int result = 0;
     for (std::size_t i = 0; i < length; ++i) {
         result = result * 10 + (text[start + i] - '0');
     }
     return result;
-}
-
 }
 
 bool DateValidator::isLeapYear(int year) {
@@ -71,9 +66,9 @@ bool DateValidator::isValidDate(const std::string& date) {
         return false;
     }
 
-    const int year  = parseDigits(date, 0, 4);
+    const int year = parseDigits(date, 0, 4);
     const int month = parseDigits(date, 5, 2);
-    const int day   = parseDigits(date, 8, 2);
+    const int day = parseDigits(date, 8, 2);
 
     const int maxDays = daysInMonth(year, month);
     return maxDays > 0 && day >= 1 && day <= maxDays;
@@ -81,18 +76,18 @@ bool DateValidator::isValidDate(const std::string& date) {
 
 std::string DateValidator::getCurrentDate() {
     const std::time_t now = std::time(nullptr);
-    if (now == static_cast<std::time_t>(-1)) {
-        return std::string();
+    if (now == -1) {
+        return "";
     }
 
     std::tm localTime{};
 #if defined(_WIN32)
     if (localtime_s(&localTime, &now) != 0) {
-        return std::string();
+        return "";
     }
 #else
     if (localtime_r(&now, &localTime) == nullptr) {
-        return std::string();
+        return "";
     }
 #endif
 

@@ -14,12 +14,12 @@ Product::Product()
 
 Product::Product(std::string id, std::string name, std::string brand,
                  double price, int stock, std::string expiryDate)
-    : productID(std::move(id)),
-      name(std::move(name)),
-      brand(std::move(brand)),
+    : productID(id),
+      name(name),
+      brand(brand),
       price(0.0),
       stockQuantity(0),
-      expiryDate(std::move(expiryDate)) {
+      expiryDate(expiryDate) {
     setPrice(price);
     setStockQuantity(stock);
 }

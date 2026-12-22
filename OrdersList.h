@@ -1,24 +1,19 @@
 #ifndef ORDERSLIST_H
 #define ORDERSLIST_H
 
-#include "OrdersNode.h"
+#include "Orders.h"
+#include "LinkedList.h"
 
 class OrdersList : protected LinkedList<Orders> {
 public:
-    OrdersList();
-    ~OrdersList();
-    OrdersList(const OrdersList&) = delete;
-    OrdersList& operator=(const OrdersList&) = delete;
-
-    const OrdersNode* getHead() const;
+    const LinkedListNode<Orders>* getHead() const;
     bool isEmpty() const;
     int size() const;
     void clear();
 
-    bool addOrders(const Orders& value);
+    bool addOrders(const Orders& item);
     Orders* searchOrders(const std::string& id);
-    const Orders* searchOrders(const std::string& id) const;
-    bool updateOrders(const std::string& id, const Orders& replacement);
+    bool updateOrders(const std::string& id, const Orders& updated);
     bool deleteOrders(const std::string& id);
     int countOrdersForCustomer(const std::string& customerID) const;
     void displayReceiptsForCustomer(const std::string& customerID) const;

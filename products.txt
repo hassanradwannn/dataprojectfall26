@@ -1,6 +1,0 @@
-P0701|Hydra Glow Serum|LumiSkin|34.50|18|2028-06-15
-P0702|Velvet Matte Lipstick|AuraBeauty|19.99|4|2027-11-30
-P0703|Rosewater Micellar Gel|PureBotanica|14.25|0|2028-03-20
-P0704|SPF 50 Mineral Sunblock|SolCare|27.00|12|2025-08-01
-P0705|Argan Repair Hair Oil|SilkRoots|29.75|9|2027-09-10
-P0706|Vitamin C Eye Cream|LumiSkin|24.00|2|2028-01-25

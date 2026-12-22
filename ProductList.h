@@ -1,24 +1,20 @@
 #ifndef PRODUCTLIST_H
 #define PRODUCTLIST_H
 
-#include "ProductNode.h"
+#include "Product.h"
+#include "LinkedList.h"
 
 class ProductList : protected LinkedList<Product> {
 public:
-    ProductList();
-    ~ProductList();
-    ProductList(const ProductList&) = delete;
-    ProductList& operator=(const ProductList&) = delete;
-
-    const ProductNode* getHead() const;
+    const LinkedListNode<Product>* getHead() const;
     bool isEmpty() const;
     int size() const;
     void clear();
 
-    bool addProduct(const Product& value);
+    bool addProduct(const Product& item);
     Product* searchProduct(const std::string& id);
     const Product* searchProduct(const std::string& id) const;
-    bool updateProduct(const std::string& id, const Product& replacement);
+    bool updateProduct(const std::string& id, const Product& updated);
     bool deleteProduct(const std::string& id);
     void displayAllProducts() const;
     void displayAvailableProducts() const;

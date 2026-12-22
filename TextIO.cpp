@@ -1,11 +1,6 @@
 #include "TextIO.h"
 
-#include <cctype>
-#include <cerrno>
-#include <cmath>
-#include <cstdlib>
 #include <istream>
-#include <limits>
 
 bool TextIO::readLine(std::istream& input, std::string& line) {
     if (!std::getline(input, line)) {
@@ -24,27 +19,27 @@ bool TextIO::splitFields(const std::string& line, char delimiter, std::string fi
         return false;
     }
 
-    int fieldIndex = 0;
+    int count = 0;
     std::size_t start = 0;
 
     while (true) {
-        const std::size_t delimPos = line.find(delimiter, start);
-        if (fieldIndex >= expectedCount) {
+        const std::size_t pos = line.find(delimiter, start);
+        if (count >= expectedCount) {
             return false;
         }
 
-        if (delimPos == std::string::npos) {
-            fields[fieldIndex] = line.substr(start);
-            ++fieldIndex;
+        if (pos == std::string::npos) {
+            fields[count] = line.substr(start);
+            ++count;
             break;
         }
 
-        fields[fieldIndex] = line.substr(start, delimPos - start);
-        ++fieldIndex;
-        start = delimPos + 1;
+        fields[count] = line.substr(start, pos - start);
+        ++count;
+        start = pos + 1;
     }
 
-    return fieldIndex == expectedCount;
+    return count == expectedCount;
 }
 
 bool TextIO::parseInt(const std::string& text, int& value) {
@@ -52,33 +47,26 @@ bool TextIO::parseInt(const std::string& text, int& value) {
         return false;
     }
 
-    std::size_t index = 0;
+    std::size_t start = 0;
     if (text[0] == '+' || text[0] == '-') {
-        index = 1;
+        start = 1;
     }
-
-    if (index >= text.size()) {
+    if (start >= text.size()) {
         return false;
     }
-    for (std::size_t i = index; i < text.size(); ++i) {
-        if (!std::isdigit(static_cast<unsigned char>(text[i]))) {
+
+    for (std::size_t i = start; i < text.size(); ++i) {
+        if (text[i] < '0' || text[i] > '9') {
             return false;
         }
     }
 
-    errno = 0;
-    char* endPtr = nullptr;
-    const long long parsed = std::strtoll(text.c_str(), &endPtr, 10);
-
-    if (errno == ERANGE || endPtr != text.c_str() + text.size()) {
+    try {
+        value = std::stoi(text);
+        return true;
+    } catch (...) {
         return false;
     }
-    if (parsed < std::numeric_limits<int>::min() || parsed > std::numeric_limits<int>::max()) {
-        return false;
-    }
-
-    value = static_cast<int>(parsed);
-    return true;
 }
 
 bool TextIO::parseDouble(const std::string& text, double& value) {
@@ -86,20 +74,20 @@ bool TextIO::parseDouble(const std::string& text, double& value) {
         return false;
     }
 
-    std::size_t index = 0;
+    std::size_t start = 0;
     if (text[0] == '+' || text[0] == '-') {
-        index = 1;
+        start = 1;
     }
 
     bool hasDigit = false;
-    bool hasDecimalPoint = false;
+    bool hasDot = false;
 
-    for (std::size_t i = index; i < text.size(); ++i) {
-        const unsigned char ch = static_cast<unsigned char>(text[i]);
-        if (std::isdigit(ch)) {
+    for (std::size_t i = start; i < text.size(); ++i) {
+        char ch = text[i];
+        if (ch >= '0' && ch <= '9') {
             hasDigit = true;
-        } else if (ch == '.' && !hasDecimalPoint) {
-            hasDecimalPoint = true;
+        } else if (ch == '.' && !hasDot) {
+            hasDot = true;
         } else {
             return false;
         }
@@ -109,16 +97,12 @@ bool TextIO::parseDouble(const std::string& text, double& value) {
         return false;
     }
 
-    errno = 0;
-    char* endPtr = nullptr;
-    const double parsed = std::strtod(text.c_str(), &endPtr);
-
-    if (errno == ERANGE || endPtr != text.c_str() + text.size() || !std::isfinite(parsed)) {
+    try {
+        value = std::stod(text);
+        return true;
+    } catch (...) {
         return false;
     }
-
-    value = parsed;
-    return true;
 }
 
 bool TextIO::isRecordText(const std::string& text) {
@@ -126,14 +110,14 @@ bool TextIO::isRecordText(const std::string& text) {
         return false;
     }
 
-    bool hasVisibleChar = false;
+    bool hasChar = false;
     for (char ch : text) {
         if (ch == '|' || ch == '\r' || ch == '\n') {
             return false;
         }
-        if (!std::isspace(static_cast<unsigned char>(ch))) {
-            hasVisibleChar = true;
+        if (ch != ' ' && ch != '\t') {
+            hasChar = true;
         }
     }
-    return hasVisibleChar;
+    return hasChar;
 }

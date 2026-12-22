@@ -3,35 +3,15 @@
 #include "TextIO.h"
 
 #include <iomanip>
-#include <iostream>
 #include <sstream>
 
-namespace {
-
-class CoutCapture {
-    std::ostringstream buffer;
-    std::streambuf* previous = nullptr;
-
-public:
-    CoutCapture() : previous(std::cout.rdbuf(buffer.rdbuf())) {}
-    ~CoutCapture() { std::cout.rdbuf(previous); }
-
-    std::string str() const {
-        std::string text = buffer.str();
-        while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) {
-            text.pop_back();
-        }
-        return text;
-    }
-};
-
-std::string formatMoney(double amount) {
+static std::string formatMoney(double amount) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(2) << amount << " EGP";
     return out.str();
 }
 
-const char* kAppCss = R"CSS(
+static const char* kAppCss = R"CSS(
 window {
     background-color: #FAF7F5;
     color: #2B2329;
@@ -232,7 +212,7 @@ enum OrderCol {
     OCOL_COUNT
 };
 
-void setStatusBanner(GtkWidget* label, const std::string& message, int kind) {
+static void setStatusBanner(GtkWidget* label, const std::string& message, int kind) {
     gtk_label_set_text(GTK_LABEL(label), message.c_str());
     GtkStyleContext* ctx = gtk_widget_get_style_context(label);
     gtk_style_context_remove_class(ctx, "status-ok");
@@ -244,7 +224,7 @@ void setStatusBanner(GtkWidget* label, const std::string& message, int kind) {
     }
 }
 
-GtkListStore* createProductListStore() {
+static GtkListStore* createProductListStore() {
     return gtk_list_store_new(PCOL_COUNT,
                               G_TYPE_STRING,
                               G_TYPE_STRING,
@@ -256,7 +236,7 @@ GtkListStore* createProductListStore() {
                               G_TYPE_STRING);
 }
 
-GtkWidget* createProductTreeView(GtkListStore* model) {
+static GtkWidget* createProductTreeView(GtkListStore* model) {
     GtkWidget* tree = gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(tree), TRUE);
 
@@ -284,13 +264,13 @@ GtkWidget* createProductTreeView(GtkListStore* model) {
     return tree;
 }
 
-void populateProductStore(GtkListStore* store,
-                          const ProductList& products,
-                          bool onlyInStock,
-                          int lowStockThreshold) {
+static void populateProductStore(GtkListStore* store,
+                                 const ProductList& products,
+                                 bool onlyInStock,
+                                 int lowStockThreshold) {
     gtk_list_store_clear(store);
 
-    for (const ProductNode* cur = products.getHead(); cur != nullptr; cur = cur->next) {
+    for (const LinkedListNode<Product>* cur = products.getHead(); cur != nullptr; cur = cur->next) {
         const Product& p = cur->data;
         if (onlyInStock && p.getStockQuantity() <= 0) {
             continue;
@@ -318,7 +298,7 @@ void populateProductStore(GtkListStore* store,
     }
 }
 
-std::string getSelectedStringCol(GtkWidget* tree, int colIndex) {
+static std::string getSelectedStringCol(GtkWidget* tree, int colIndex) {
     GtkTreeSelection* selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(tree));
     GtkTreeModel* model = nullptr;
     GtkTreeIter iter;
@@ -332,7 +312,7 @@ std::string getSelectedStringCol(GtkWidget* tree, int colIndex) {
     return result;
 }
 
-GtkWidget* makeLabeledField(const char* labelText, GtkWidget*& entryOut, bool isPassword = false) {
+static GtkWidget* makeLabeledField(const char* labelText, GtkWidget*& entryOut, bool isPassword = false) {
     GtkWidget* box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     GtkWidget* lbl = gtk_label_new(labelText);
     gtk_widget_set_halign(lbl, GTK_ALIGN_START);
@@ -348,7 +328,7 @@ GtkWidget* makeLabeledField(const char* labelText, GtkWidget*& entryOut, bool is
     return box;
 }
 
-GtkWidget* makeMetricCard(const char* title, GtkWidget*& valueOut) {
+static GtkWidget* makeMetricCard(const char* title, GtkWidget*& valueOut) {
     GtkWidget* card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_style_context_add_class(gtk_widget_get_style_context(card), "metric-card");
 
@@ -363,8 +343,6 @@ GtkWidget* makeMetricCard(const char* title, GtkWidget*& valueOut) {
     gtk_box_pack_start(GTK_BOX(card), lbl, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(card), valueOut, FALSE, FALSE, 0);
     return card;
-}
-
 }
 
 
@@ -428,7 +406,7 @@ void StoreGUI::refreshCustomerViews() {
     double totalRefunded = 0.0;
     std::ostringstream receiptsText;
 
-    for (const OrdersNode* cur = store.getOrders().getHead(); cur != nullptr; cur = cur->next) {
+    for (const LinkedListNode<Orders>* cur = store.getOrders().getHead(); cur != nullptr; cur = cur->next) {
         const Orders& o = cur->data;
         if (o.getCustomerID() != cid) {
             continue;
@@ -578,14 +556,13 @@ void StoreGUI::handleCustomerLogin() {
     const std::string user = gtk_entry_get_text(GTK_ENTRY(custLoginUser));
     const std::string pass = gtk_entry_get_text(GTK_ENTRY(custLoginPass));
 
-    CoutCapture capture;
     if (store.loginCustomer(user, pass)) {
         gtk_entry_set_text(GTK_ENTRY(custLoginPass), "");
         refreshCustomerViews();
-        setStatusBanner(custStatusLabel, capture.str(), 1);
+        setStatusBanner(custStatusLabel, store.getLastMessage(), 1);
         gtk_stack_set_visible_child_name(GTK_STACK(rootStack), "customer");
     } else {
-        setStatusBanner(authStatusLabel, capture.str(), -1);
+        setStatusBanner(authStatusLabel, store.getLastMessage(), -1);
     }
 }
 
@@ -594,14 +571,13 @@ void StoreGUI::handleCustomerRegister() {
     const std::string user = gtk_entry_get_text(GTK_ENTRY(regUser));
     const std::string pass = gtk_entry_get_text(GTK_ENTRY(regPass));
 
-    CoutCapture capture;
     if (store.registerCustomer(name, user, pass)) {
         gtk_entry_set_text(GTK_ENTRY(regName), "");
         gtk_entry_set_text(GTK_ENTRY(regUser), "");
         gtk_entry_set_text(GTK_ENTRY(regPass), "");
-        setStatusBanner(authStatusLabel, capture.str() + " You can now sign in.", 1);
+        setStatusBanner(authStatusLabel, store.getLastMessage() + " You can now sign in.", 1);
     } else {
-        setStatusBanner(authStatusLabel, capture.str(), -1);
+        setStatusBanner(authStatusLabel, store.getLastMessage(), -1);
     }
 }
 
@@ -609,14 +585,13 @@ void StoreGUI::handleAdminLogin() {
     const std::string user = gtk_entry_get_text(GTK_ENTRY(adminLoginUser));
     const std::string pass = gtk_entry_get_text(GTK_ENTRY(adminLoginPass));
 
-    CoutCapture capture;
     if (store.loginAdmin(user, pass)) {
         gtk_entry_set_text(GTK_ENTRY(adminLoginPass), "");
         refreshAdminViews();
-        setStatusBanner(adminStatusLabel, capture.str(), 1);
+        setStatusBanner(adminStatusLabel, store.getLastMessage(), 1);
         gtk_stack_set_visible_child_name(GTK_STACK(rootStack), "admin");
     } else {
-        setStatusBanner(authStatusLabel, capture.str(), -1);
+        setStatusBanner(authStatusLabel, store.getLastMessage(), -1);
     }
 }
 
@@ -634,10 +609,9 @@ void StoreGUI::handleBuyProduct() {
     }
 
     const int qty = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(buyQtySpin));
-    CoutCapture capture;
     const bool ok = store.buyProduct(productID, qty);
     refreshCustomerViews();
-    setStatusBanner(custStatusLabel, capture.str(), ok ? 1 : -1);
+    setStatusBanner(custStatusLabel, store.getLastMessage(), ok ? 1 : -1);
 }
 
 void StoreGUI::handleReturnProduct() {
@@ -648,10 +622,9 @@ void StoreGUI::handleReturnProduct() {
     }
 
     const int qty = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(returnQtySpin));
-    CoutCapture capture;
     const bool ok = store.returnProduct(orderID, qty);
     refreshCustomerViews();
-    setStatusBanner(custStatusLabel, capture.str(), ok ? 1 : -1);
+    setStatusBanner(custStatusLabel, store.getLastMessage(), ok ? 1 : -1);
 }
 
 void StoreGUI::handleAddProduct() {
@@ -663,10 +636,9 @@ void StoreGUI::handleAddProduct() {
         return;
     }
 
-    CoutCapture capture;
     const bool ok = store.addProduct(name, brand, price, stock, expiry);
     refreshAdminViews();
-    setStatusBanner(adminStatusLabel, capture.str(), ok ? 1 : -1);
+    setStatusBanner(adminStatusLabel, store.getLastMessage(), ok ? 1 : -1);
 }
 
 void StoreGUI::handleAdjustProduct() {
@@ -676,8 +648,8 @@ void StoreGUI::handleAdjustProduct() {
         return;
     }
 
-    const Product* existing = store.getProducts().searchProduct(productID);
-    if (existing == nullptr) {
+    const Product* item = store.getProducts().searchProduct(productID);
+    if (item == nullptr) {
         return;
     }
 
@@ -686,15 +658,14 @@ void StoreGUI::handleAdjustProduct() {
     int stock = 0;
     const std::string title = "Edit Product — " + productID;
 
-    if (!showProductDialog(title.c_str(), existing, name, brand, price, stock, expiry)) {
+    if (!showProductDialog(title.c_str(), item, name, brand, price, stock, expiry)) {
         return;
     }
 
     Product updated(productID, name, brand, price, stock, expiry);
-    CoutCapture capture;
     const bool ok = store.adjustProduct(productID, updated);
     refreshAdminViews();
-    setStatusBanner(adminStatusLabel, capture.str(), ok ? 1 : -1);
+    setStatusBanner(adminStatusLabel, store.getLastMessage(), ok ? 1 : -1);
 }
 
 void StoreGUI::handleDeleteProduct() {
@@ -704,10 +675,9 @@ void StoreGUI::handleDeleteProduct() {
         return;
     }
 
-    CoutCapture capture;
     const bool ok = store.deleteProduct(productID);
     refreshAdminViews();
-    setStatusBanner(adminStatusLabel, capture.str(), ok ? 1 : -1);
+    setStatusBanner(adminStatusLabel, store.getLastMessage(), ok ? 1 : -1);
 }
 
 void StoreGUI::handleRunLowStock() {

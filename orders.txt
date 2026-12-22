@@ -1,3 +1,0 @@
-O0001|C0701|P0701|Hydra Glow Serum|LumiSkin|2|34.50|2026-11-10|0
-O0002|C0701|P0702|Velvet Matte Lipstick|AuraBeauty|3|19.99|2026-11-15|1
-O0003|C0702|P0705|Argan Repair Hair Oil|SilkRoots|1|29.75|2026-12-01|0
