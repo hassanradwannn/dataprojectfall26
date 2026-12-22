@@ -3,7 +3,6 @@
 
 #include <cstddef>
 
-// Generic singly linked node. No store-specific fields or STL containers.
 template <typename T>
 struct LinkedListNode {
     T data;
@@ -11,8 +10,6 @@ struct LinkedListNode {
     explicit LinkedListNode(const T& value) : data(value), next(nullptr) {}
 };
 
-// Owns its nodes. T can be any copyable value type.
-// Borrowed data/node pointers remain valid until their node is erased or cleared.
 template <typename T>
 class LinkedList {
 public:
@@ -49,7 +46,6 @@ public:
         ++count;
     }
 
-    // Zero-based index; count is a valid insertion position.
     bool insert(std::size_t index, const T& value) {
         if (index > count) return false;
         if (index == 0) { pushFront(value); return true; }
@@ -77,7 +73,6 @@ public:
         return &current->data;
     }
 
-    // Predicates take const T& and return bool; no operator== required.
     template <typename Predicate>
     T* findIf(Predicate matches) {
         for (Node* current = head; current != nullptr; current = current->next) {
@@ -94,7 +89,6 @@ public:
         return nullptr;
     }
 
-    // Equality-based convenience operations for types defining operator==.
     T* find(const T& value) {
         return findIf([&](const T& item) { return item == value; });
     }

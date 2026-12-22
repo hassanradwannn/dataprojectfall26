@@ -45,7 +45,7 @@ void testGenericList() {
     assert(sum == 81);
     assert(numbers.remove(16));
     assert(numbers.popBack());
-    numbers.pushBack(40); // tail must point to the remaining last node
+    numbers.pushBack(40);
     assert(*numbers.at(3) == 40);
     assert(numbers.popFront() && *numbers.at(0) == 10);
     assert(numbers.removeAt(1) && *numbers.at(1) == 40);
@@ -60,11 +60,10 @@ void testGenericList() {
 
     LinkedList<std::string> words;
     words.pushBack("hello");
-    words.pushBack("hello"); // generic list allows duplicates
+    words.pushBack("hello");
     assert(words.remove("hello") && words.size() == 1);
     assert(*words.find("hello") == "hello");
 
-    // No default constructor or equality operator required for predicate operations.
     {
         LinkedList<Tracked> objects;
         objects.pushBack(Tracked(1));
@@ -109,21 +108,19 @@ void testList(List& list, const Entity& first, const Entity& second,
     assert(update(secondID, replacement));
     assert(getID(*search(list, secondID)) == secondID);
 
-    // Middle, tail, singleton/head and missing deletion.
     assert(remove(secondID) && search(list, secondID) == nullptr);
     assert(list.size() == 2 && getID(list.getHead()->next->data) == thirdID);
     assert(remove(thirdID) && list.getHead()->next == nullptr);
     assert(remove(firstID) && list.isEmpty());
     assert(!remove(firstID));
 
-    // Remove head with successors and clear a nonempty list.
     assert(add(first) && add(second) && add(third));
     assert(remove(firstID) && getID(list.getHead()->data) == secondID);
     assert(list.size() == 2);
     list.clear();
     list.clear();
     assert(list.size() == 0 && list.getHead() == nullptr);
-    assert(add(first)); // destructor also gets a populated list
+    assert(add(first));
 }
 
 int main() {

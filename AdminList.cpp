@@ -1,6 +1,5 @@
 #include "AdminList.h"
 
-// Generic storage and lifetime are inherited from LinkedList<Admin>.
 AdminList::AdminList() = default;
 AdminList::~AdminList() = default;
 const AdminNode* AdminList::getHead() const { return LinkedList<Admin>::getHead(); }

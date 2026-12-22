@@ -27,7 +27,6 @@ bool StoreSystem::loginAdmin(const std::string& username, const std::string& pas
 }
 
 std::string StoreSystem::generateProductID() const {
-    // Group 07 product IDs start at P0701.
     int maxSuffix = 700;
 
     auto scanID = [&](const std::string& id) {
@@ -42,7 +41,6 @@ std::string StoreSystem::generateProductID() const {
     for (const ProductNode* current = products.getHead(); current != nullptr; current = current->next) {
         scanID(current->data.getProductID());
     }
-    // Also scan historical orders so deleted product IDs are never reused.
     for (const OrdersNode* current = orders.getHead(); current != nullptr; current = current->next) {
         scanID(current->data.getProductID());
     }
@@ -174,7 +172,6 @@ bool StoreSystem::deleteProduct(const std::string& productID) {
         return false;
     }
 
-    // Protect customers' ability to return previously purchased units.
     if (orders.hasOutstandingReturns(productID)) {
         std::cout << "Delete blocked: product '" << productID
                   << "' still has orders with remaining returnable units.\n";

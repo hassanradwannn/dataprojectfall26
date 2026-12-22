@@ -13,7 +13,6 @@ bool TextIO::readLine(std::istream& input, std::string& line) {
         return false;
     }
 
-    // Normalize Windows CRLF line endings so callers always receive clean lines.
     if (!line.empty() && line.back() == '\r') {
         line.pop_back();
     }
@@ -31,7 +30,6 @@ bool TextIO::splitFields(const std::string& line, char delimiter, std::string fi
     while (true) {
         const std::size_t delimPos = line.find(delimiter, start);
         if (fieldIndex >= expectedCount) {
-            // More fields than expected.
             return false;
         }
 
@@ -59,7 +57,6 @@ bool TextIO::parseInt(const std::string& text, int& value) {
         index = 1;
     }
 
-    // Must have at least one digit, and every remaining character must be an ASCII digit.
     if (index >= text.size()) {
         return false;
     }
@@ -104,7 +101,6 @@ bool TextIO::parseDouble(const std::string& text, double& value) {
         } else if (ch == '.' && !hasDecimalPoint) {
             hasDecimalPoint = true;
         } else {
-            // Reject whitespace, letters (nan/inf/hex), extra dots, or symbols.
             return false;
         }
     }

@@ -6,17 +6,13 @@
 #include <gtk/gtk.h>
 #include <string>
 
-// OOP GTK3 presentation layer wrapping StoreSystem.
-// Owns the StoreSystem instance and delegates all business logic and persistence to it.
 class StoreGUI {
 private:
     StoreSystem store;
 
-    // Top-level window & screen router
     GtkWidget* window = nullptr;
     GtkWidget* rootStack = nullptr;
 
-    // Auth screen widgets
     GtkWidget* authStatusLabel = nullptr;
     GtkWidget* custLoginUser = nullptr;
     GtkWidget* custLoginPass = nullptr;
@@ -26,7 +22,6 @@ private:
     GtkWidget* adminLoginUser = nullptr;
     GtkWidget* adminLoginPass = nullptr;
 
-    // Customer dashboard widgets
     GtkWidget* custHeaderLabel = nullptr;
     GtkWidget* custStatusLabel = nullptr;
     GtkListStore* shopStore = nullptr;
@@ -43,7 +38,6 @@ private:
     GtkWidget* metricNet = nullptr;
     GtkTextBuffer* receiptsBuffer = nullptr;
 
-    // Admin dashboard widgets
     GtkWidget* adminHeaderLabel = nullptr;
     GtkWidget* adminStatusLabel = nullptr;
     GtkListStore* invStore = nullptr;
@@ -55,20 +49,17 @@ private:
     GtkWidget* reportCustEntry = nullptr;
     GtkWidget* reportResultLabel = nullptr;
 
-    // Theme & screen builders
     void applyTheme() const;
     GtkWidget* buildAuthScreen();
     GtkWidget* buildCustomerScreen();
     GtkWidget* buildAdminScreen();
 
-    // View synchronization
     void refreshCustomerViews();
     void refreshAdminViews();
     bool showProductDialog(const char* title, const Product* existing,
                            std::string& outName, std::string& outBrand, double& outPrice,
                            int& outStock, std::string& outExpiry);
 
-    // Instance event handlers
     void handleCustomerLogin();
     void handleCustomerRegister();
     void handleAdminLogin();
@@ -82,7 +73,6 @@ private:
     void handleRunCustomerReport();
     void handleWindowDestroy();
 
-    // Static GTK C-callback trampolines forwarding to StoreGUI member methods
     static void onCustomerLogin(GtkWidget* widget, gpointer userData);
     static void onCustomerRegister(GtkWidget* widget, gpointer userData);
     static void onAdminLogin(GtkWidget* widget, gpointer userData);
@@ -102,7 +92,6 @@ public:
     StoreGUI(const StoreGUI&) = delete;
     StoreGUI& operator=(const StoreGUI&) = delete;
 
-    // Initializes GTK, loads store data, builds the window, and runs the event loop.
     int run(int argc, char* argv[]);
 };
 

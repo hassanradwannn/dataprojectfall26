@@ -3,7 +3,6 @@
 #include <iomanip>
 #include <iostream>
 
-// Generic storage and lifetime are inherited from LinkedList<Orders>.
 OrdersList::OrdersList() = default;
 OrdersList::~OrdersList() = default;
 const OrdersNode* OrdersList::getHead() const { return LinkedList<Orders>::getHead(); }

@@ -7,7 +7,6 @@
 #include <string>
 
 std::string StoreSystem::generateCustomerID() const {
-    // Group 07 customer IDs start at C0701.
     int maxSuffix = 700;
 
     for (const CustomerNode* current = customers.getHead(); current != nullptr; current = current->next) {

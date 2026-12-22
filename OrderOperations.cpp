@@ -8,7 +8,6 @@
 #include <string>
 
 std::string StoreSystem::generateOrderID() const {
-    // Order IDs start at O0001.
     int maxSuffix = 0;
 
     for (const OrdersNode* current = orders.getHead(); current != nullptr; current = current->next) {
@@ -50,7 +49,6 @@ bool StoreSystem::buyProduct(const std::string& productID, int quantity) {
         return false;
     }
 
-    // Validate expiry BEFORE modifying stock or creating an order record.
     if (DateValidator::isExpired(product->getExpiryDate())) {
         std::cout << "Purchase blocked: '" << product->getName()
                   << "' expired on " << product->getExpiryDate() << ".\n";
@@ -70,7 +68,6 @@ bool StoreSystem::buyProduct(const std::string& productID, int quantity) {
         return false;
     }
 
-    // Capture a purchase-time snapshot so receipts remain accurate even if the product changes later.
     const std::string newOrderID = generateOrderID();
     Orders newOrder(newOrderID,
                     currentCustomerID,
@@ -91,7 +88,6 @@ bool StoreSystem::buyProduct(const std::string& productID, int quantity) {
         return false;
     }
 
-    // Persist both affected files; roll back in-memory changes if either write fails.
     const bool savedProducts = fileManager.saveProducts(products);
     const bool savedOrders = savedProducts && fileManager.saveOrders(orders);
     if (!savedProducts || !savedOrders) {

@@ -7,7 +7,6 @@
 
 namespace {
 
-// Returns true if every character in the given range is an ASCII decimal digit.
 bool areAllDigits(const std::string& text, std::size_t start, std::size_t length) {
     for (std::size_t i = 0; i < length; ++i) {
         const unsigned char ch = static_cast<unsigned char>(text[start + i]);
@@ -18,7 +17,6 @@ bool areAllDigits(const std::string& text, std::size_t start, std::size_t length
     return true;
 }
 
-// Parses a fixed-width non-negative integer from a verified digit substring.
 int parseDigits(const std::string& text, std::size_t start, std::size_t length) {
     int result = 0;
     for (std::size_t i = 0; i < length; ++i) {
@@ -27,7 +25,7 @@ int parseDigits(const std::string& text, std::size_t start, std::size_t length) 
     return result;
 }
 
-} // namespace
+}
 
 bool DateValidator::isLeapYear(int year) {
     if (year <= 0) {
@@ -63,7 +61,6 @@ int DateValidator::daysInMonth(int year, int month) {
 }
 
 bool DateValidator::isValidDate(const std::string& date) {
-    // Strictly require ISO-8601 format: YYYY-MM-DD (exactly 10 characters).
     if (date.size() != 10 || date[4] != '-' || date[7] != '-') {
         return false;
     }
@@ -112,12 +109,9 @@ bool DateValidator::isExpired(const std::string& expiryDate) {
 }
 
 bool DateValidator::isExpired(const std::string& expiryDate, const std::string& today) {
-    // Fail closed: any malformed date is treated as expired so invalid items cannot be sold.
     if (!isValidDate(expiryDate) || !isValidDate(today)) {
         return true;
     }
 
-    // Both dates are zero-padded YYYY-MM-DD, so lexicographical order matches chronological order.
-    // A product expiring today (expiryDate == today) is still valid.
     return expiryDate < today;
 }

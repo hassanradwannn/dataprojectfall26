@@ -2,10 +2,64 @@
 #include "DateValidator.h"
 #include "TextIO.h"
 
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <string>
+
+namespace {
+
+bool ensureParentDirectory(const std::filesystem::path& filePath) {
+    const std::filesystem::path parent = filePath.parent_path();
+    if (parent.empty()) {
+        return true;
+    }
+
+    std::error_code ec;
+    if (std::filesystem::exists(parent, ec)) {
+        return !ec && std::filesystem::is_directory(parent, ec) && !ec;
+    }
+    if (ec) {
+        return false;
+    }
+
+    std::filesystem::create_directories(parent, ec);
+    return !ec;
+}
+
+bool createEmptyFileIfMissing(const char* path, const char* label) {
+    std::error_code ec;
+    const std::filesystem::path filePath(path);
+    const bool exists = std::filesystem::exists(filePath, ec);
+    if (ec) {
+        std::cerr << "Error: could not check " << label << " file: " << path << '\n';
+        return false;
+    }
+    if (exists) {
+        std::cerr << "Error: could not open " << label << " file: " << path << '\n';
+        return false;
+    }
+    if (!ensureParentDirectory(filePath)) {
+        std::cerr << "Error: could not create directory for " << label << " file: " << path << '\n';
+        return false;
+    }
+
+    std::ofstream output(filePath, std::ios::out);
+    if (!output.is_open()) {
+        std::cerr << "Error: could not create " << label << " file: " << path << '\n';
+        return false;
+    }
+
+    output.flush();
+    if (!output.good()) {
+        std::cerr << "Error: failed while creating " << label << " file: " << path << '\n';
+        return false;
+    }
+    return true;
+}
+
+}
 
 bool FileManager::loadProducts(ProductList& records, const char* path) const {
     records.clear();
@@ -15,8 +69,7 @@ bool FileManager::loadProducts(ProductList& records, const char* path) const {
 
     std::ifstream input(path);
     if (!input.is_open()) {
-        std::cerr << "Error: could not open products file: " << path << '\n';
-        return false;
+        return createEmptyFileIfMissing(path, "products");
     }
 
     std::string line;
@@ -66,6 +119,11 @@ bool FileManager::saveProducts(const ProductList& records, const char* path) con
         return false;
     }
 
+    if (!ensureParentDirectory(path)) {
+        std::cerr << "Error: could not create directory for products file: " << path << '\n';
+        return false;
+    }
+
     std::ofstream output(path, std::ios::trunc);
     if (!output.is_open()) {
         std::cerr << "Error: could not open products file for writing: " << path << '\n';
@@ -99,8 +157,7 @@ bool FileManager::loadCustomers(CustomerList& records, const char* path) const {
 
     std::ifstream input(path);
     if (!input.is_open()) {
-        std::cerr << "Error: could not open customers file: " << path << '\n';
-        return false;
+        return createEmptyFileIfMissing(path, "customers");
     }
 
     std::string line;
@@ -152,6 +209,11 @@ bool FileManager::saveCustomers(const CustomerList& records, const char* path) c
         return false;
     }
 
+    if (!ensureParentDirectory(path)) {
+        std::cerr << "Error: could not create directory for customers file: " << path << '\n';
+        return false;
+    }
+
     std::ofstream output(path, std::ios::trunc);
     if (!output.is_open()) {
         std::cerr << "Error: could not open customers file for writing: " << path << '\n';
@@ -182,8 +244,7 @@ bool FileManager::loadOrders(OrdersList& records, const char* path) const {
 
     std::ifstream input(path);
     if (!input.is_open()) {
-        std::cerr << "Error: could not open orders file: " << path << '\n';
-        return false;
+        return createEmptyFileIfMissing(path, "orders");
     }
 
     std::string line;
@@ -239,6 +300,11 @@ bool FileManager::saveOrders(const OrdersList& records, const char* path) const 
         return false;
     }
 
+    if (!ensureParentDirectory(path)) {
+        std::cerr << "Error: could not create directory for orders file: " << path << '\n';
+        return false;
+    }
+
     std::ofstream output(path, std::ios::trunc);
     if (!output.is_open()) {
         std::cerr << "Error: could not open orders file for writing: " << path << '\n';
@@ -275,8 +341,7 @@ bool FileManager::loadAdmins(AdminList& records, const char* path) const {
 
     std::ifstream input(path);
     if (!input.is_open()) {
-        std::cerr << "Error: could not open admins file: " << path << '\n';
-        return false;
+        return createEmptyFileIfMissing(path, "admins");
     }
 
     std::string line;
@@ -324,6 +389,11 @@ bool FileManager::loadAdmins(AdminList& records, const char* path) const {
 
 bool FileManager::saveAdmins(const AdminList& records, const char* path) const {
     if (path == nullptr) {
+        return false;
+    }
+
+    if (!ensureParentDirectory(path)) {
+        std::cerr << "Error: could not create directory for admins file: " << path << '\n';
         return false;
     }
 

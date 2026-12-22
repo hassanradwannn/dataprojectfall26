@@ -1,6 +1,5 @@
 #include "CustomerList.h"
 
-// Generic storage and lifetime are inherited from LinkedList<Customer>.
 CustomerList::CustomerList() = default;
 CustomerList::~CustomerList() = default;
 const CustomerNode* CustomerList::getHead() const { return LinkedList<Customer>::getHead(); }

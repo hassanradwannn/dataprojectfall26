@@ -8,8 +8,6 @@
 
 namespace {
 
-// Minimal RAII helper that captures std::cout from StoreSystem calls
-// so every exact business message is displayed in the GUI status banner.
 class CoutCapture {
     std::ostringstream buffer;
     std::streambuf* previous = nullptr;
@@ -367,9 +365,8 @@ GtkWidget* makeMetricCard(const char* title, GtkWidget*& valueOut) {
     return card;
 }
 
-} // namespace
+}
 
-// ---------- Lifecycle ----------
 
 void StoreGUI::applyTheme() const {
     GtkCssProvider* css = gtk_css_provider_new();
@@ -413,7 +410,6 @@ int StoreGUI::run(int argc, char* argv[]) {
     return 0;
 }
 
-// ---------- View Synchronization ----------
 
 void StoreGUI::refreshCustomerViews() {
     const std::string& cid = store.getCurrentCustomerID();
@@ -577,7 +573,6 @@ bool StoreGUI::showProductDialog(const char* title, const Product* existing,
     return valid;
 }
 
-// ---------- Instance Event Handlers ----------
 
 void StoreGUI::handleCustomerLogin() {
     const std::string user = gtk_entry_get_text(GTK_ENTRY(custLoginUser));
@@ -750,7 +745,6 @@ void StoreGUI::handleWindowDestroy() {
     gtk_main_quit();
 }
 
-// ---------- Static GTK Callback Trampolines ----------
 
 void StoreGUI::onCustomerLogin(GtkWidget*, gpointer userData) { static_cast<StoreGUI*>(userData)->handleCustomerLogin(); }
 void StoreGUI::onCustomerRegister(GtkWidget*, gpointer userData) { static_cast<StoreGUI*>(userData)->handleCustomerRegister(); }
@@ -765,7 +759,6 @@ void StoreGUI::onRunLowStock(GtkWidget*, gpointer userData) { static_cast<StoreG
 void StoreGUI::onRunCustomerReport(GtkWidget*, gpointer userData) { static_cast<StoreGUI*>(userData)->handleRunCustomerReport(); }
 void StoreGUI::onWindowDestroy(GtkWidget*, gpointer userData) { static_cast<StoreGUI*>(userData)->handleWindowDestroy(); }
 
-// ---------- Screen Builders ----------
 
 GtkWidget* StoreGUI::buildAuthScreen() {
     GtkWidget* outer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
@@ -790,7 +783,6 @@ GtkWidget* StoreGUI::buildAuthScreen() {
     gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(switcher), GTK_STACK(authStack));
     gtk_widget_set_halign(switcher, GTK_ALIGN_CENTER);
 
-    // Customer Sign In
     GtkWidget* custBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_box_pack_start(GTK_BOX(custBox), makeLabeledField("Username", custLoginUser), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(custBox), makeLabeledField("Password", custLoginPass, true), FALSE, FALSE, 0);
@@ -801,7 +793,6 @@ GtkWidget* StoreGUI::buildAuthScreen() {
     gtk_box_pack_start(GTK_BOX(custBox), custBtn, FALSE, FALSE, 4);
     gtk_stack_add_titled(GTK_STACK(authStack), custBox, "cust_login", "Customer");
 
-    // Register
     GtkWidget* regBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_box_pack_start(GTK_BOX(regBox), makeLabeledField("Full Name", regName), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(regBox), makeLabeledField("Choose Username", regUser), FALSE, FALSE, 0);
@@ -812,7 +803,6 @@ GtkWidget* StoreGUI::buildAuthScreen() {
     gtk_box_pack_start(GTK_BOX(regBox), regBtn, FALSE, FALSE, 4);
     gtk_stack_add_titled(GTK_STACK(authStack), regBox, "register", "Register");
 
-    // Admin Sign In
     GtkWidget* adminBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_box_pack_start(GTK_BOX(adminBox), makeLabeledField("Admin Username", adminLoginUser), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(adminBox), makeLabeledField("Admin Password", adminLoginPass, true), FALSE, FALSE, 0);
@@ -878,7 +868,6 @@ GtkWidget* StoreGUI::buildCustomerScreen() {
     gtk_box_pack_start(GTK_BOX(body), custStatusLabel, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(body), tabStack, TRUE, TRUE, 0);
 
-    // Tab 1: Shop
     GtkWidget* shopTab = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     shopStore = createProductListStore();
     shopTree = createProductTreeView(shopStore);
@@ -902,7 +891,6 @@ GtkWidget* StoreGUI::buildCustomerScreen() {
     gtk_box_pack_start(GTK_BOX(shopTab), buyBar, FALSE, FALSE, 0);
     gtk_stack_add_titled(GTK_STACK(tabStack), shopTab, "shop", "Shop Products");
 
-    // Tab 2: Order History & Returns
     GtkWidget* histTab = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     historyStore = gtk_list_store_new(OCOL_COUNT,
                                       G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
@@ -939,7 +927,6 @@ GtkWidget* StoreGUI::buildCustomerScreen() {
     gtk_box_pack_start(GTK_BOX(histTab), retBar, FALSE, FALSE, 0);
     gtk_stack_add_titled(GTK_STACK(tabStack), histTab, "history", "Order History & Returns");
 
-    // Tab 3: Receipts
     GtkWidget* recTab = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
     GtkWidget* metricsRow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_box_set_homogeneous(GTK_BOX(metricsRow), TRUE);
@@ -1004,7 +991,6 @@ GtkWidget* StoreGUI::buildAdminScreen() {
     gtk_box_pack_start(GTK_BOX(body), adminStatusLabel, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(body), tabStack, TRUE, TRUE, 0);
 
-    // Tab 1: All Inventory
     GtkWidget* invTab = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     invStore = createProductListStore();
     invTree = createProductTreeView(invStore);
@@ -1030,7 +1016,6 @@ GtkWidget* StoreGUI::buildAdminScreen() {
     gtk_box_pack_start(GTK_BOX(invTab), invBar, FALSE, FALSE, 0);
     gtk_stack_add_titled(GTK_STACK(tabStack), invTab, "inventory", "All Inventory");
 
-    // Tab 2: Low-Stock Report
     GtkWidget* lowTab = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     GtkWidget* lowBar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     GtkWidget* threshLbl = gtk_label_new("Show products with stock strictly below:");
@@ -1054,7 +1039,6 @@ GtkWidget* StoreGUI::buildAdminScreen() {
     gtk_box_pack_start(GTK_BOX(lowTab), lowScroll, TRUE, TRUE, 0);
     gtk_stack_add_titled(GTK_STACK(tabStack), lowTab, "lowstock", "Low-Stock Report");
 
-    // Tab 3: Customer Order Report
     GtkWidget* repTab = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
     GtkWidget* repCard = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
     gtk_style_context_add_class(gtk_widget_get_style_context(repCard), "card");

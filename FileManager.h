@@ -6,7 +6,6 @@
 #include "OrdersList.h"
 #include "AdminList.h"
 
-// Member 5: exactly four persistent text files. Paths relative to project root.
 class FileManager {
 public:
     bool loadProducts(ProductList& records, const char* path = "data/products.txt") const;

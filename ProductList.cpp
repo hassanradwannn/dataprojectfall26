@@ -17,9 +17,8 @@ void printProductTableHeader() {
     std::cout << std::string(94, '-') << '\n';
 }
 
-} // namespace
+}
 
-// Generic storage and lifetime are inherited from LinkedList<Product>.
 ProductList::ProductList() = default;
 ProductList::~ProductList() = default;
 const ProductNode* ProductList::getHead() const { return LinkedList<Product>::getHead(); }
@@ -54,7 +53,6 @@ const Product* ProductList::searchProduct(const std::string& id) const {
 }
 
 bool ProductList::updateProduct(const std::string& id, const Product& replacement) {
-    // Reject missing IDs or attempts to mutate the product's primary key.
     if (id.empty() || replacement.getProductID() != id) {
         return false;
     }
