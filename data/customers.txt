@@ -1,0 +1,3 @@
+C0701|Customer One|customer1|pass101
+C0702|Customer Two|customer2|pass202
+C0703|Customer Three|customer3|pass303
